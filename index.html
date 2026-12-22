@@ -1,681 +1,246 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1abc9c" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="تسجيل الماركت - العجمي" />
-  
-  <title>تسجيل بيانات الماركت | شركة العجمي</title>
-  
-  <!-- Favicon & Icons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json" />
-  
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  
-  <style>
-    :root {
-      --primary: #1abc9c;
-      --primary-dark: #16a085;
-      --primary-light: #e8f8f5;
-      --accent: #f1c40f;
-      --success: #27ae60;
-      --danger: #e74c3c;
-      --bg: #f4f9f8;
-      --card: #ffffff;
-      --text: #1a2e2b;
-      --muted: #5a7a74;
-      --border: #d0e8e3;
-      --shadow: 0 8px 30px rgba(26, 188, 156, 0.12);
-      --radius: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-      padding: 16px;
-    }
-
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 28px;
-      padding-top: 8px;
-    }
-
-    .logo {
-      width: 110px;
-      height: auto;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 4px 12px rgba(26, 188, 156, 0.25));
-    }
-
-    .header h1 {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-
-    .header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 28px 22px;
-      margin-bottom: 20px;
-      border: 1px solid rgba(26, 188, 156, 0.08);
-    }
-
-    .form-group {
-      margin-bottom: 22px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 9px;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-
-    .form-group label .required {
-      color: var(--danger);
-      margin-right: 3px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 15px 16px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      font-size: 1rem;
-      font-family: inherit;
-      transition: all 0.25s ease;
-      background: #fff;
-      color: var(--text);
-      direction: rtl;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(26, 188, 156, 0.18);
-    }
-
-    .form-control::placeholder {
-      color: #a0b8b3;
-    }
-
-    .location-box {
-      background: var(--primary-light);
-      border: 1.5px dashed var(--primary);
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-    }
-
-    .location-status {
-      font-size: 0.92rem;
-      margin-bottom: 14px;
-      min-height: 24px;
-      font-weight: 500;
-    }
-
-    .location-status.loading { color: var(--primary-dark); }
-    .location-status.success { color: var(--success); font-weight: 600; }
-    .location-status.error { color: var(--danger); }
-
-    #map {
-      height: 230px;
-      width: 100%;
-      border-radius: 14px;
-      margin-top: 14px;
-      display: none;
-      border: 1px solid var(--border);
-      z-index: 1;
-    }
-
-    .coords {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 10px;
-      direction: ltr;
-      text-align: center;
-      font-family: 'Courier New', monospace;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 15px 20px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn:active { transform: scale(0.98); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(26, 188, 156, 0.35);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--primary-dark), #138d75);
-      box-shadow: 0 8px 25px rgba(26, 188, 156, 0.45);
-    }
-
-    .btn-primary:disabled {
-      background: #a8d8d0;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1.5px solid var(--primary);
-      color: var(--primary-dark);
-      margin-bottom: 12px;
-    }
-
-    .btn-outline:hover {
-      background: rgba(26, 188, 156, 0.1);
-    }
-
-    .btn-outline:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .alert {
-      padding: 16px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      display: none;
-      font-weight: 500;
-      text-align: center;
-    }
-
-    .alert-success {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-
-    .alert-error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 18px;
-      padding-bottom: 24px;
-    }
-
-    .spinner {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @media (min-width: 600px) {
-      body { padding: 36px 16px; }
-      .header h1 { font-size: 1.8rem; }
-      .card { padding: 34px 30px; }
-      #map { height: 280px; }
-      .logo { width: 130px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1abc9c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تسجيل الماركت - العجمي">
+<title>تسجيل بيانات الماركت | شركة العجمي</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',system-ui,sans-serif;background:#f4f9f8;color:#1a2e2b;line-height:1.6;padding:16px}
+main{max-width:520px;margin:auto}
+header{text-align:center;margin-bottom:24px}
+.logo{width:110px;margin-bottom:8px;filter:drop-shadow(0 4px 12px #1abc9c40);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+h1{font-size:1.55rem;color:#16a085}
+header p{color:#5a7a74}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 30px #1abc9c1f;padding:28px 22px}
+label{display:block;font-weight:600;margin:18px 0 8px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;padding:14px 16px;border:1.5px solid #d0e8e3;border-radius:14px;font:inherit;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:#1abc9c;box-shadow:0 0 0 4px #1abc9c2e}
+.box{background:#e8f8f5;border:1.5px dashed #1abc9c;border-radius:14px;padding:14px;text-align:center}
+#map{height:240px;border-radius:14px;margin-top:10px;display:none;direction:ltr;position:relative;z-index:1}
+.status{font-weight:500;font-size:.92rem}
+.status.ok{color:#1e8449}.status.bad{color:#c0392b}
+button{width:100%;padding:14px;border-radius:14px;border:1.5px solid #1abc9c;background:transparent;color:#16a085;font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
+.main{border:0;background:linear-gradient(135deg,#1abc9c,#16a085);color:#fff;font-size:1.05rem;margin-top:20px;box-shadow:0 6px 20px #1abc9c59}
+button:disabled{opacity:.6}
+#inapp,#msg{display:none;margin-top:12px;text-align:center}
+#inapp{margin:0 0 12px}
+footer{text-align:center;font-size:.8rem;color:#5a7a74;padding:14px}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <img src="logo.png" alt="شركة العجمي" class="logo" onerror="this.style.display='none'" />
-      <h1>تسجيل بيانات الماركت</h1>
-      <p>شركة العجمي الغذائية</p>
-    </div>
-
-    <div id="alertSuccess" class="alert alert-success">
-      ✅ تم إرسال البيانات بنجاح، شكراً لك
-    </div>
-    <div id="alertError" class="alert alert-error"></div>
-
-    <form id="marketForm" class="card" novalidate>
-      <div class="form-group">
-        <label for="distributorName">
-          <span class="required">*</span> اسم الموزع
-        </label>
-        <input type="text" id="distributorName" name="distributorName" class="form-control"
-               placeholder="أدخل اسم الموزع" required autocomplete="name" />
-      </div>
-
-      <div class="form-group">
-        <label for="marketName">
-          <span class="required">*</span> اسم الماركت
-        </label>
-        <input type="text" id="marketName" name="marketName" class="form-control"
-               placeholder="أدخل اسم الماركت" required />
-      </div>
-
-      <div class="form-group">
-        <label for="marketPhone">
-          <span class="required">*</span> رقم هاتف الماركت
-        </label>
-        <input type="tel" id="marketPhone" name="marketPhone" class="form-control"
-               placeholder="05xxxxxxxx" required inputmode="numeric"
-               pattern="[0-9+\-\s]{8,15}" lang="en"
-               style="direction: ltr; text-align: right;" />
-      </div>
-
-      <div class="form-group">
-        <label>
-          <span class="required">*</span> موقع الماركت على الخريطة
-        </label>
-        <div class="location-box">
-          <div id="locationStatus" class="location-status loading">
-            جاري تحديد موقعك تلقائياً...
-          </div>
-          
-          <button type="button" id="getLocationBtn" class="btn btn-outline" disabled>
-            📍 جاري التحديد...
-          </button>
-
-          <div id="map"></div>
-          <div id="coords" class="coords"></div>
-        </div>
-      </div>
-
-      <input type="hidden" id="latitude" name="latitude" />
-      <input type="hidden" id="longitude" name="longitude" />
-      <input type="hidden" id="accuracy" name="accuracy" />
-
-      <button type="submit" id="submitBtn" class="btn btn-primary" disabled>
-        إرسال البيانات
-      </button>
-    </form>
-
-    <p class="footer-note">
-      البيانات تُرسل مباشرة • الموقع يُحدد عبر GPS تلقائياً
-    </p>
+<main>
+<header>
+  <img src="logo.png" alt="شعار العجمي" class="logo" onerror="this.style.display='none'">
+  <h1>تسجيل بيانات الماركت</h1>
+  <p>شركة العجمي الغذائية</p>
+</header>
+<div id="inapp" class="status bad">لتحديد الموقع افتح الرابط من Chrome أو Safari
+  <button type="button" id="copyBtn">نسخ الرابط</button></div>
+<form id="form" class="card" novalidate>
+  <label for="distributorName">اسم الموزع *</label>
+  <input id="distributorName" autocomplete="name">
+  <label for="marketName">اسم الماركت *</label>
+  <input id="marketName">
+  <label for="marketPhone">رقم هاتف الماركت *</label>
+  <input id="marketPhone" type="tel" dir="ltr" placeholder="05xxxxxxxx">
+  <label>موقع الماركت *</label>
+  <div class="box">
+    <div id="status" class="status"></div>
+    <div id="map"></div>
+    <button type="button" id="gpsBtn">🔄 إعادة تحديد الموقع</button>
   </div>
+  <label for="notes">ملاحظات (اختياري)</label>
+  <textarea id="notes" rows="2" maxlength="500"></textarea>
+  <button class="main" id="submitBtn">إرسال البيانات</button>
+  <div id="msg" class="status" role="alert"></div>
+</form>
+<footer id="queueInfo"></footer>
+</main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpclJg-rcGCPLDR1Xf-pvyWm4CZd0vHvManJtorK_EomYqcZBGdQot_4GD-j4WPmAu/exec";
 
-  <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpclJg-rcGCPLDR1Xf-pvyWm4CZd0vHvManJtorK_EomYqcZBGdQot_4GD-j4WPmAu/exec";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const latin = s => s.replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15);
 
-    const form = document.getElementById("marketForm");
-    const getLocationBtn = document.getElementById("getLocationBtn");
-    const locationStatus = document.getElementById("locationStatus");
-    const mapDiv = document.getElementById("map");
-    const coordsDiv = document.getElementById("coords");
-    const latInput = document.getElementById("latitude");
-    const lngInput = document.getElementById("longitude");
-    const accuracyInput = document.getElementById("accuracy");
-    const submitBtn = document.getElementById("submitBtn");
-    const alertSuccess = document.getElementById("alertSuccess");
-    const alertError = document.getElementById("alertError");
+let map, marker, circle, spot = null, watchId = null, timer;
 
-    let map = null;
-    let marker = null;
-    let accuracyCircle = null;
-    let locationReady = false;
-    let isLocating = false;
+function status(text, type) { $("status").textContent = text; $("status").className = "status " + (type || ""); }
 
-    function toLatinDigits(str) {
-      if (!str) return str;
-      const eastern = "٠١٢٣٤٥٦٧٨٩";
-      const persian = "۰۱۲۳۴۵۶۷۸۹";
-      return str.replace(/[٠-٩۰-۹]/g, (d) => {
-        const i = eastern.indexOf(d);
-        if (i !== -1) return String(i);
-        const j = persian.indexOf(d);
-        if (j !== -1) return String(j);
-        return d;
-      });
+function showMap(lat, lng, accuracy, zoom) {
+  $("map").style.display = "block";
+  if (!map) {
+    map = L.map("map").setView([lat, lng], zoom);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    map.on("click", e => manual(e.latlng));
+    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+    marker.on("dragstart", stopGps);
+    marker.on("dragend", () => manual(marker.getLatLng()));
+    circle = L.circle([lat, lng], { radius: 0, color: "#1abc9c", fillOpacity: .18, weight: 2 }).addTo(map);
+  }
+  map.invalidateSize();
+  map.setView([lat, lng], zoom);
+  marker.setLatLng([lat, lng]);
+  circle.setLatLng([lat, lng]).setRadius(accuracy);
+}
+
+// الضغط على الخريطة أو سحب الدبوس
+function manual(p) {
+  stopGps();
+  marker.setLatLng(p);
+  circle.setRadius(0);
+  if (map.getZoom() < 16) {
+    spot = null;
+    map.setView(p, 17);
+    return status("اضغط على مكان الماركت بالضبط", "bad");
+  }
+  spot = { lat: p.lat, lng: p.lng, accuracy: "", method: "يدوي", time: Date.now() };
+  status("تم تحديد الموقع ✓", "ok");
+}
+
+function stopGps() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  clearTimeout(timer);
+}
+
+function failGps(text) {
+  stopGps();
+  status(text, "bad");
+  if (!map) showMap(36.6, 37.2, 0, 7);
+}
+
+// يبقى يحسّن الدقة بالخلفية أثناء تعبئة البيانات
+function locate() {
+  stopGps();
+  spot = null;
+  if (!navigator.geolocation || !window.L) return failGps("تعذر تحديد الموقع");
+  status("📍 جاري تحديد موقعك...");
+  let best = Infinity;
+  watchId = navigator.geolocation.watchPosition(p => {
+    const { latitude: lat, longitude: lng, accuracy } = p.coords;
+    if (accuracy >= best) return;
+    best = accuracy;
+    const acc = Math.round(accuracy);
+    showMap(lat, lng, acc, acc <= 100 ? 17 : 15);
+    if (acc <= 100) {
+      spot = { lat, lng, accuracy: acc, method: "GPS", time: Date.now() };
+      status(`تم تحديد الموقع ✓ (±${acc} متر)`, "ok");
+    } else status(`جاري تحسين الدقة (±${acc} متر)`);
+    if (acc <= 15) stopGps();
+  }, err => {
+    if (err.code === 1) failGps("الموقع مقفول: اسمح به من القفل جنب العنوان، أو اضغط على مكان الماركت");
+  }, { enableHighAccuracy: true, maximumAge: 0 });
+  timer = setTimeout(() => {
+    if (spot) stopGps();
+    else failGps("اسحب الدبوس إلى مكان الماركت");
+  }, 45000);
+}
+
+$("gpsBtn").onclick = locate;
+// ماركت جديد أو موقع قديم: نحدد من جديد
+$("marketName").onfocus = () => {
+  if (watchId === null && (!spot || Date.now() - spot.time > 120000)) locate();
+};
+
+function message(text, ok) {
+  $("msg").textContent = text;
+  $("msg").className = "status " + (ok ? "ok" : "bad");
+  $("msg").style.display = "block";
+}
+function showQueue() {
+  const n = store.get("queue", []).length;
+  $("queueInfo").textContent = n ? `بانتظار الإرسال: ${n}` : "";
+}
+async function send(data) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(data), signal: AbortSignal.timeout?.(30000) });
+  const out = await res.json();
+  if (!out.ok) throw new Error("server");
+  return out;
+}
+
+let flushing = false;
+async function flush() {
+  if (flushing) return;
+  flushing = true;
+  for (const item of store.get("queue", [])) {
+    try {
+      await send(item);
+      store.set("queue", store.get("queue", []).filter(x => x.id !== item.id));
+    } catch { break; }
+  }
+  flushing = false;
+  showQueue();
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("distributorName").value.trim(), market = $("marketName").value.trim();
+  const phone = latin($("marketPhone").value).replace(/[^\d+]/g, "");
+  if (!name || !market) return message("اكتب اسم الموزع واسم الماركت");
+  if (!/^\+?\d{8,15}$/.test(phone)) return message("رقم الهاتف غير صحيح");
+  if (!spot) return message("انتظر تحديد الموقع أو اضغط على الخريطة");
+
+  const data = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    distributorName: name, marketName: market, marketPhone: phone,
+    latitude: spot.lat.toFixed(7), longitude: spot.lng.toFixed(7),
+    accuracy: spot.accuracy, method: spot.method, notes: $("notes").value.trim(),
+    timestamp: new Date().toLocaleString("en-GB", { hour12: false }).replace(",", "")
+  };
+  stopGps();
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "جاري الإرسال...";
+  let done = true;
+  try {
+    const out = await send(data);
+    message(`✅ تم تسجيل «${market}»` + (out.duplicate ? " (تنبيه: الرقم مسجل من قبل)" : ""), true);
+    flush();
+  } catch (err) {
+    if (err.message !== "server" && store.set("queue", [...store.get("queue", []), data])) {
+      message("لا يوجد إنترنت. انحفظت وبتنرسل لاحقاً", true);
+    } else {
+      done = false;
+      message("ما انحفظت البيانات، حاول مرة ثانية");
     }
+  }
+  if (done) {
+    $("form").reset();
+    $("distributorName").value = name;
+    spot = null;
+    stopGps();
+    status("");
+    $("map").style.display = "none";
+    showQueue();
+  }
+  $("submitBtn").disabled = false;
+  $("submitBtn").textContent = "إرسال البيانات";
+};
 
-    const phoneInput = document.getElementById("marketPhone");
-    phoneInput.addEventListener("input", function () {
-      const cursorPos = this.selectionStart;
-      const original = this.value;
-      const converted = toLatinDigits(original).replace(/[^0-9+\-\s]/g, "");
-      if (converted !== original) {
-        this.value = converted;
-        const diff = original.length - converted.length;
-        this.setSelectionRange(Math.max(0, cursorPos - diff), Math.max(0, cursorPos - diff));
-      }
-      updateSubmitButton();
-    });
+$("distributorName").value = store.get("distributor", "");
+$("distributorName").onchange = e => store.set("distributor", e.target.value.trim());
+$("copyBtn").onclick = () => navigator.clipboard?.writeText(location.href).then(() => $("copyBtn").textContent = "تم النسخ ✓");
+if (/FBAN|FBAV|Instagram|; wv\)|Line\//.test(navigator.userAgent)) $("inapp").style.display = "block";
+window.addEventListener("online", flush);
 
-    function requestLocation() {
-      if (!navigator.geolocation) {
-        showLocationError("المتصفح لا يدعم خدمة تحديد الموقع");
-        return;
-      }
-      if (isLocating) return;
-      isLocating = true;
-
-      getLocationBtn.disabled = true;
-      getLocationBtn.textContent = "📍 جاري التحديد...";
-      locationStatus.className = "location-status loading";
-      locationStatus.textContent = "جاري طلب إذن الوصول للموقع...";
-
-      // محاولة طلب الإذن بشكل صريح
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions.query({ name: "geolocation" }).then((result) => {
-          if (result.state === "denied") {
-            showLocationError("تم رفض إذن الموقع سابقاً. افتح إعدادات المتصفح → الموقع → اسمح لهذا الموقع ثم اضغط إعادة التحديد.");
-            isLocating = false;
-            getLocationBtn.disabled = false;
-            getLocationBtn.textContent = "📍 تحديد موقعي الحالي (GPS)";
-            return;
-          }
-          startWatching();
-        }).catch(() => {
-          startWatching();
-        });
-      } else {
-        startWatching();
-      }
-    }
-
-    function startWatching() {
-      locationStatus.textContent = "جاري تحديد موقعك بدقة عالية... يرجى الانتظار";
-
-      let bestPosition = null;
-      let watchId = null;
-      let settled = false;
-
-      const finishWithPosition = (position) => {
-        if (settled) return;
-        settled = true;
-        isLocating = false;
-        if (watchId !== null) {
-          navigator.geolocation.clearWatch(watchId);
-        }
-
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const accuracy = Math.round(position.coords.accuracy);
-
-        latInput.value = lat.toFixed(7);
-        lngInput.value = lng.toFixed(7);
-        accuracyInput.value = accuracy;
-
-        locationStatus.className = "location-status success";
-        if (accuracy <= 20) {
-          locationStatus.textContent = "تم تحديد الموقع بدقة عالية (±" + accuracy + " متر)";
-        } else if (accuracy <= 50) {
-          locationStatus.textContent = "تم تحديد الموقع بنجاح (±" + accuracy + " متر)";
-        } else {
-          locationStatus.textContent = "تم تحديد الموقع (±" + accuracy + " متر) — للدقة الأفضل قف في مكان مفتوح";
-        }
-        coordsDiv.textContent = "Lat: " + lat.toFixed(6) + "  |  Lng: " + lng.toFixed(6);
-
-        showMap(lat, lng);
-        locationReady = true;
-        updateSubmitButton();
-        getLocationBtn.disabled = false;
-        getLocationBtn.textContent = "🔄 إعادة تحديد الموقع";
-      };
-
-      const onError = (error) => {
-        if (settled) return;
-        if (bestPosition) {
-          finishWithPosition(bestPosition);
-          return;
-        }
-        settled = true;
-        isLocating = false;
-        if (watchId !== null) {
-          navigator.geolocation.clearWatch(watchId);
-        }
-
-        let msg = "";
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            msg = "تم رفض إذن الوصول للموقع. افتح إعدادات المتصفح → الخصوصية → الموقع → اسمح لهذا الموقع، ثم اضغط «إعادة تحديد الموقع».";
-            break;
-          case error.POSITION_UNAVAILABLE:
-            msg = "الموقع غير متاح حالياً. تأكد أن GPS مفعّل على الجهاز ثم حاول مرة ثانية.";
-            break;
-          case error.TIMEOUT:
-            msg = "انتهى الوقت. قف في مكان مفتوح (بعيد عن المباني) ثم اضغط إعادة التحديد.";
-            break;
-          default:
-            msg = "حدث خطأ غير معروف أثناء تحديد الموقع.";
-        }
-        showLocationError(msg);
-        getLocationBtn.disabled = false;
-        getLocationBtn.textContent = "📍 تحديد موقعي الحالي (GPS)";
-      };
-
-      const geoOptions = {
-        enableHighAccuracy: true,
-        timeout: 25000,
-        maximumAge: 0
-      };
-
-      watchId = navigator.geolocation.watchPosition(
-        (position) => {
-          if (!bestPosition || position.coords.accuracy < bestPosition.coords.accuracy) {
-            bestPosition = position;
-          }
-          if (position.coords.accuracy <= 30) {
-            finishWithPosition(position);
-          }
-        },
-        onError,
-        geoOptions
-      );
-
-      setTimeout(function () {
-        if (!settled) {
-          if (bestPosition) {
-            finishWithPosition(bestPosition);
-          } else {
-            navigator.geolocation.getCurrentPosition(finishWithPosition, onError, geoOptions);
-          }
-        }
-      }, 15000);
-    }
-
-    getLocationBtn.addEventListener("click", requestLocation);
-    requestLocation();
-
-    function showLocationError(msg) {
-      locationStatus.className = "location-status error";
-      locationStatus.textContent = msg;
-      locationReady = false;
-      updateSubmitButton();
-    }
-
-    function showMap(lat, lng) {
-      mapDiv.style.display = "block";
-
-      if (!map) {
-        map = L.map("map").setView([lat, lng], 17);
-        
-        // طبقة OpenStreetMap المجانية (بدون أي مفتاح)
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap",
-          maxZoom: 19
-        }).addTo(map);
-      } else {
-        map.setView([lat, lng], 17);
-      }
-
-      if (marker) {
-        marker.setLatLng([lat, lng]);
-      } else {
-        marker = L.marker([lat, lng]).addTo(map);
-      }
-
-      if (accuracyCircle) {
-        map.removeLayer(accuracyCircle);
-      }
-      var acc = parseFloat(accuracyInput.value) || 50;
-      accuracyCircle = L.circle([lat, lng], {
-        radius: acc,
-        color: "#1abc9c",
-        fillColor: "#1abc9c",
-        fillOpacity: 0.18,
-        weight: 2
-      }).addTo(map);
-
-      setTimeout(function () { map.invalidateSize(); }, 250);
-    }
-
-    function clearMap() {
-      if (accuracyCircle && map) {
-        map.removeLayer(accuracyCircle);
-        accuracyCircle = null;
-      }
-      if (marker && map) {
-        map.removeLayer(marker);
-        marker = null;
-      }
-      mapDiv.style.display = "none";
-      coordsDiv.textContent = "";
-    }
-
-    function updateSubmitButton() {
-      var nameOk = document.getElementById("distributorName").value.trim() !== "";
-      var marketOk = document.getElementById("marketName").value.trim() !== "";
-      var phoneOk = document.getElementById("marketPhone").value.trim() !== "";
-      submitBtn.disabled = !(nameOk && marketOk && phoneOk && locationReady);
-    }
-
-    ["distributorName", "marketName"].forEach(function (id) {
-      document.getElementById(id).addEventListener("input", updateSubmitButton);
-    });
-
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-
-      alertSuccess.style.display = "none";
-      alertError.style.display = "none";
-
-      if (!locationReady || !latInput.value || !lngInput.value) {
-        showError("يجب تحديد موقع الماركت أولاً عبر GPS");
-        return;
-      }
-
-      var now = new Date();
-      var submitDateTime = now.toLocaleString("en-GB", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      }).replace(",", "");
-
-      var phoneLatin = toLatinDigits(
-        document.getElementById("marketPhone").value.trim()
-      ).replace(/[^0-9+\-\s]/g, "");
-
-      var data = {
-        distributorName: document.getElementById("distributorName").value.trim(),
-        marketName: document.getElementById("marketName").value.trim(),
-        marketPhone: phoneLatin,
-        latitude: latInput.value,
-        longitude: lngInput.value,
-        accuracy: accuracyInput.value,
-        timestamp: submitDateTime,
-        mapsLink: "https://www.google.com/maps?q=" + latInput.value + "," + lngInput.value
-      };
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner"></span> جاري الإرسال...';
-
-      try {
-        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("YOUR_GOOGLE") !== -1) {
-          throw new Error("لم يتم ضبط رابط Google Apps Script بعد.");
-        }
-
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-
-        alertSuccess.style.display = "block";
-        form.reset();
-        locationReady = false;
-        latInput.value = "";
-        lngInput.value = "";
-        accuracyInput.value = "";
-        clearMap();
-        locationStatus.className = "location-status";
-        locationStatus.textContent = "اضغط الزر لتحديد موقعك الحالي";
-        getLocationBtn.textContent = "📍 تحديد موقعي الحالي (GPS)";
-        getLocationBtn.disabled = false;
-        updateSubmitButton();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-      } catch (err) {
-        showError(err.message || "حدث خطأ أثناء الإرسال. حاول مرة أخرى.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "إرسال البيانات";
-        updateSubmitButton();
-      }
-    });
-
-    function showError(msg) {
-      alertError.textContent = "❌ " + msg;
-      alertError.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  </script>
+locate();
+flush();
+showQueue();
+</script>
 </body>
 </html>
